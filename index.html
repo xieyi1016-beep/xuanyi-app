@@ -1,0 +1,734 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>玄一 · 术数学习</title>
+<style>
+:root {
+  --bg: #0f0f0f;
+  --card: #1a1a1a;
+  --border: #2a2a2a;
+  --text: #e0d5c1;
+  --dim: #8a8070;
+  --gold: #c9a96e;
+  --red: #c4554d;
+  --green: #6a9b7a;
+  --blue: #5a8db5;
+  --accent: #b8956a;
+}
+* { margin:0; padding:0; box-sizing:border-box; }
+body {
+  font-family: 'Noto Serif SC', 'STSong', 'SimSun', serif;
+  background: var(--bg); color: var(--text);
+  min-height: 100vh; line-height: 1.7;
+  -webkit-tap-highlight-color: transparent;
+}
+.container { max-width: 500px; margin:0 auto; padding: 16px; }
+header {
+  text-align: center; padding: 24px 0 16px;
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 16px;
+}
+header h1 { font-size: 1.8em; color: var(--gold); letter-spacing: 4px; }
+header p { color: var(--dim); font-size: 0.85em; margin-top: 4px; }
+
+/* Tabs */
+.tabs { display: flex; gap: 4px; margin-bottom: 16px; overflow-x: auto; }
+.tab {
+  flex: 1; min-width: fit-content; padding: 10px 8px;
+  background: var(--card); border: 1px solid var(--border);
+  color: var(--dim); text-align: center; font-size: 0.8em;
+  border-radius: 8px; cursor: pointer; transition: .2s;
+  white-space: nowrap;
+}
+.tab.active { background: #2a2218; border-color: var(--gold); color: var(--gold); }
+
+/* Panels */
+.panel { display: none; }
+.panel.active { display: block; }
+
+/* Flashcard */
+.flashcard {
+  background: var(--card); border: 1px solid var(--border);
+  border-radius: 16px; padding: 32px 24px; text-align: center;
+  min-height: 250px; display: flex; flex-direction: column;
+  justify-content: center; align-items: center; gap: 16px;
+  cursor: pointer; user-select: none; transition: .3s;
+  position: relative;
+}
+.flashcard.flipped { border-color: var(--gold); }
+.flashcard .q-label { color: var(--dim); font-size: 0.75em; letter-spacing: 2px; }
+.flashcard .q-text { font-size: 1.15em; line-height: 1.8; }
+.flashcard .q-hint { color: var(--dim); font-size: 0.8em; margin-top: 8px; font-style: italic; }
+.flashcard .a-text {
+  font-size: 1.2em; color: var(--gold); font-weight: bold;
+  display: none; margin-top: 12px; line-height: 1.8;
+}
+.flashcard.flipped .a-text { display: block; }
+.flashcard.flipped .q-hint { display: none; }
+.flashcard .tap-hint {
+  position: absolute; bottom: 12px; color: var(--dim);
+  font-size: 0.7em; letter-spacing: 1px;
+}
+.flashcard.flipped .tap-hint { display: none; }
+
+/* Buttons */
+.btn-row { display: flex; gap: 8px; margin-top: 16px; justify-content: center; flex-wrap: wrap; }
+.btn {
+  padding: 10px 20px; border-radius: 8px; border: 1px solid var(--border);
+  background: var(--card); color: var(--text); font-size: 0.85em;
+  cursor: pointer; transition: .2s; font-family: inherit;
+}
+.btn:hover { border-color: var(--gold); }
+.btn.primary { background: #2a2218; border-color: var(--gold); color: var(--gold); }
+.btn.danger { border-color: var(--red); color: var(--red); }
+.btn.success { border-color: var(--green); color: var(--green); }
+.btn.small { padding: 6px 12px; font-size: 0.75em; }
+
+/* Progress */
+.progress-bar {
+  height: 4px; background: var(--border); border-radius: 2px;
+  margin: 12px 0; overflow: hidden;
+}
+.progress-fill { height: 100%; background: var(--gold); transition: .3s; }
+
+/* Quiz */
+.quiz-input {
+  width: 100%; padding: 12px; background: var(--card);
+  border: 1px solid var(--border); border-radius: 8px;
+  color: var(--text); font-size: 1em; font-family: inherit;
+  text-align: center; margin: 12px 0;
+}
+.quiz-input:focus { outline: none; border-color: var(--gold); }
+
+/* Roadmap */
+.roadmap-step {
+  background: var(--card); border: 1px solid var(--border);
+  border-radius: 12px; padding: 16px; margin-bottom: 12px;
+}
+.roadmap-step .step-num {
+  display: inline-block; width: 28px; height: 28px;
+  background: var(--gold); color: #000; border-radius: 50%;
+  text-align: center; line-height: 28px; font-weight: bold;
+  font-size: 0.85em; margin-right: 8px;
+}
+.roadmap-step h3 { display: inline; font-size: 1em; }
+.roadmap-step p { color: var(--dim); font-size: 0.8em; margin-top: 8px; }
+.roadmap-step a { color: var(--blue); font-size: 0.8em; }
+
+/* Stats */
+.stat-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.stat-card {
+  background: var(--card); border: 1px solid var(--border);
+  border-radius: 12px; padding: 16px; text-align: center;
+}
+.stat-card .num { font-size: 2em; color: var(--gold); }
+.stat-card .label { font-size: 0.75em; color: var(--dim); }
+
+/* Category */
+.cat-item {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 12px 16px; background: var(--card); border: 1px solid var(--border);
+  border-radius: 8px; margin-bottom: 6px; cursor: pointer;
+}
+.cat-item .cat-bar {
+  width: 60px; height: 6px; background: var(--border);
+  border-radius: 3px; overflow: hidden;
+}
+.cat-item .cat-fill { height: 100%; background: var(--gold); transition: .3s; }
+
+footer {
+  text-align: center; color: var(--dim); font-size: 0.7em;
+  padding: 24px 0; border-top: 1px solid var(--border); margin-top: 24px;
+}
+</style>
+</head>
+<body>
+<div class="container">
+
+<header>
+  <h1>玄 一</h1>
+  <p>术数基础 · 背诵训练 · 随时随地</p>
+</header>
+
+<div class="tabs">
+  <div class="tab active" data-panel="flashcards">📖 闪卡</div>
+  <div class="tab" data-panel="quiz">✍️ 测试</div>
+  <div class="tab" data-panel="categories">📂 分类</div>
+  <div class="tab" data-panel="roadmap">🗺 路线</div>
+  <div class="tab" data-panel="stats">📊 进度</div>
+</div>
+
+<!-- ====== 闪卡面板 ====== -->
+<div class="panel active" id="panel-flashcards">
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+    <span class="btn small" onclick="changeCategory()">📂 切换分类</span>
+    <span id="fc-counter" style="color:var(--dim);font-size:0.8em;">1 / 74</span>
+    <span class="btn small success" id="fc-master-btn" onclick="markMastered()">✓ 掌握了</span>
+  </div>
+  <div class="progress-bar"><div class="progress-fill" id="fc-progress" style="width:0%"></div></div>
+  <div class="flashcard" id="flashcard" onclick="flipCard()">
+    <div class="q-label" id="fc-cat">五行</div>
+    <div class="q-text" id="fc-question">加载中...</div>
+    <div class="q-hint" id="fc-hint"></div>
+    <div class="a-text" id="fc-answer"></div>
+    <div class="tap-hint">👆 点击翻看答案</div>
+  </div>
+  <div class="btn-row">
+    <button class="btn" onclick="prevCard()">◀ 上一题</button>
+    <button class="btn" onclick="toggleAutoPlay()" id="btn-autoplay">▶ 自动播放</button>
+    <button class="btn" onclick="nextCard()">下一题 ▶</button>
+  </div>
+  <div class="btn-row">
+    <button class="btn small" onclick="shuffleCards()">🔀 随机顺序</button>
+    <button class="btn small" id="btn-sequential" onclick="toggleOrder()" style="display:none">📋 顺序学习</button>
+  </div>
+</div>
+
+<!-- ====== 测试面板 ====== -->
+<div class="panel" id="panel-quiz">
+  <div style="text-align:center;margin-bottom:12px;">
+    <span id="quiz-cat" style="color:var(--dim);font-size:0.8em;"></span>
+    <span id="quiz-score" style="color:var(--gold);margin-left:12px;font-size:0.85em;"></span>
+  </div>
+  <div class="progress-bar"><div class="progress-fill" id="quiz-progress" style="width:0%"></div></div>
+  <div class="flashcard" style="cursor:default;min-height:180px;">
+    <div class="q-label" id="quiz-label">测试题</div>
+    <div class="q-text" id="quiz-question" style="font-size:1.1em;"></div>
+  </div>
+  <input type="text" class="quiz-input" id="quiz-input" placeholder="输入你的答案..."
+         autocomplete="off" onkeydown="if(event.key==='Enter')checkAnswer()">
+  <div class="btn-row">
+    <button class="btn primary" onclick="checkAnswer()">确认</button>
+    <button class="btn" onclick="skipQuestion()">跳过</button>
+    <button class="btn danger" onclick="endQuiz()">结束</button>
+  </div>
+  <div id="quiz-feedback" style="text-align:center;margin-top:12px;font-size:0.9em;"></div>
+</div>
+
+<!-- ====== 分类面板 ====== -->
+<div class="panel" id="panel-categories">
+  <div id="cat-list"></div>
+</div>
+
+<!-- ====== 学习路线 ====== -->
+<div class="panel" id="panel-roadmap">
+  <div class="roadmap-step">
+    <span class="step-num">1</span><h3>太极阴阳五行</h3>
+    <p>金木水火土 → 相生相克 → 对应方位/颜色/季节/五脏</p>
+    <a href="#" onclick="startCatFlashcards('五行')">→ 开始背诵</a>
+  </div>
+  <div class="roadmap-step">
+    <span class="step-num">2</span><h3>十天干</h3>
+    <p>甲乙丙丁戊己庚辛壬癸 → 五行归属 → 阴阳 → 合化</p>
+    <a href="#" onclick="startCatFlashcards('天干')">→ 开始背诵</a>
+  </div>
+  <div class="roadmap-step">
+    <span class="step-num">3</span><h3>十二地支</h3>
+    <p>子丑寅卯辰巳午未申酉戌亥 → 属相 → 五行 → 三合六合六冲</p>
+    <a href="#" onclick="startCatFlashcards('地支')">→ 开始背诵</a>
+  </div>
+  <div class="roadmap-step">
+    <span class="step-num">4</span><h3>八卦 & 河图洛书</h3>
+    <p>先天八卦 → 后天八卦 → 洛书九宫 → 河图数</p>
+    <a href="#" onclick="startCatFlashcards('八卦')">→ 开始背诵</a>
+  </div>
+  <div class="roadmap-step">
+    <span class="step-num">5</span><h3>六十甲子 & 纳音</h3>
+    <p>六十甲子顺序 → 旬空 → 纳音五行</p>
+    <a href="#" onclick="startCatFlashcards('六十甲子')">→ 开始背诵</a>
+  </div>
+  <div class="roadmap-step">
+    <span class="step-num">6</span><h3>八字基础（十神）</h3>
+    <p>比劫/食伤/财/官杀/印 → 十神关系</p>
+    <a href="#" onclick="startCatFlashcards('八字')">→ 开始背诵</a>
+  </div>
+  <div class="roadmap-step">
+    <span class="step-num">7</span><h3>风水基础</h3>
+    <p>二十四山 → 八宅四吉四凶 → 大游年歌诀 → 金锁玉关</p>
+    <a href="#" onclick="startCatFlashcards('风水')">→ 开始背诵</a>
+  </div>
+  <div class="roadmap-step">
+    <span class="step-num">8</span><h3>奇门遁甲基础</h3>
+    <p>九宫 → 三奇六仪 → 阴阳遁 → 八门九星八神</p>
+    <a href="#" onclick="startCatFlashcards('奇门')">→ 开始背诵</a>
+  </div>
+</div>
+
+<!-- ====== 进度面板 ====== -->
+<div class="panel" id="panel-stats">
+  <div class="stat-grid">
+    <div class="stat-card">
+      <div class="num" id="stat-total">74</div>
+      <div class="label">题库总量</div>
+    </div>
+    <div class="stat-card">
+      <div class="num" id="stat-mastered">0</div>
+      <div class="label">已掌握</div>
+    </div>
+    <div class="stat-card">
+      <div class="num" id="stat-accuracy">0%</div>
+      <div class="label">正确率</div>
+    </div>
+    <div class="stat-card">
+      <div class="num" id="stat-streak">0</div>
+      <div class="label">连续正确</div>
+    </div>
+  </div>
+  <div class="btn-row" style="margin-top:16px;">
+    <button class="btn danger small" onclick="resetAll()">🔄 重置进度</button>
+  </div>
+</div>
+
+<footer>
+  玄一 xuanyi · 传统文化研习工具<br>
+  内容来源: github.com/westernwaterfall/yi-basic
+</footer>
+
+</div>
+
+<script>
+// ======================== 题库 ========================
+const ALL_QUESTIONS = [];
+function Q(q,a,hint,cat){ ALL_QUESTIONS.push({q,a,hint,cat}); }
+
+// 五行
+Q("五行是哪五个？","金 木 水 火 土","金=金属 木=树木 水=水 火=火 土=土壤","五行");
+Q("五行相生的顺序？","金生水 水生木 木生火 火生土 土生金","金属熔化→液体(水)，水润树木(木)，木燃烧(火)，火烧成灰(土)，土中出金属(金)","五行");
+Q("五行相克的顺序？","金克木 木克土 土克水 水克火 火克金","斧砍树(金克木)，树根破土(木克土)，土挡水(土克水)，水灭火(水克火)，火熔金(火克金)","五行");
+Q("五行方位：木在__ 火在__ 金在__ 水在__ 土在__","木东 火南 金西 水北 土中","面朝南：左手东=木，前方南=火，右手西=金，背后北=水","五行");
+Q("五行颜色：木__ 火__ 土__ 金__ 水__","木青 火赤 土黄 金白 水黑","青龙白虎朱雀玄武——东青西白南赤北黑","五行");
+Q("五行对应的五脏？","木肝 火心 土脾 金肺 水肾","中医五行配五脏","五行");
+Q("五行对应的季节？","木春 火夏 金秋 水冬 土季末","土旺于四季末（每个季节最后18天）","五行");
+
+// 天干
+Q("十天干按顺序背诵？","甲乙丙丁戊己庚辛壬癸","读音: jiǎ yǐ bǐng dīng wù jǐ gēng xīn rén guǐ","天干");
+Q("天干五行归属？","甲乙木 丙丁火 戊己土 庚辛金 壬癸水","两两一组：甲乙=木，丙丁=火...","天干");
+Q("天干阴阳：阳干有哪些？","甲 丙 戊 庚 壬","奇数位=阳干（第1,3,5,7,9个）","天干");
+Q("天干阴阳：阴干有哪些？","乙 丁 己 辛 癸","偶数位=阴干（第2,4,6,8,10个）","天干");
+Q("天干合化：甲己合化__ 乙庚合化__ 丙辛合化__ 丁壬合化__ 戊癸合化__","甲己土 乙庚金 丙辛水 丁壬木 戊癸火","隔五相合，记住'土金水木火'","天干");
+Q("甲己合化什么？","土","甲(1)和己(6)相隔5位→合化为土","天干");
+Q("乙庚合化什么？","金","","天干");
+Q("丙辛合化什么？","水","","天干");
+Q("丁壬合化什么？","木","","天干");
+Q("戊癸合化什么？","火","","天干");
+
+// 地支
+Q("十二地支按顺序背诵？","子丑寅卯辰巳午未申酉戌亥","zǐ chǒu yín mǎo chén sì wǔ wèi shēn yǒu xū hài","地支");
+Q("十二属相按顺序？","鼠牛虎兔龙蛇马羊猴鸡狗猪","子鼠 丑牛 寅虎 卯兔 辰龙 巳蛇 午马 未羊 申猴 酉鸡 戌狗 亥猪","地支");
+Q("地支五行：寅卯属__ 巳午属__ 申酉属__ 亥子属__","寅卯木 巳午火 申酉金 亥子水 辰戌丑未土","四季方位+四隅","地支");
+Q("地支三合局（填空）：申子辰合__ 亥卯未合__ 寅午戌合__ 巳酉丑合__","申子辰水 亥卯未木 寅午戌火 巳酉丑金","三合=等边三角形，长生→帝旺→墓库","地支");
+Q("地支六合：子丑合__ 寅亥合__ 卯戌合__ 辰酉合__ 巳申合__ 午未合__","子丑土 寅亥木 卯戌火 辰酉金 巳申水 午未火","手掌图上位置正对的配对","地支");
+Q("地支六冲：子午冲 __冲 寅申冲 __冲 辰戌冲 __冲","丑未 卯酉 巳亥","正对面=相冲（相差6位）","地支");
+Q("什么是地支三会？","寅卯辰会木 巳午未会火 申酉戌会金 亥子丑会水","三个连续地支汇聚一方之气","地支");
+Q("十二时辰（半夜开始）：23-1=__时 1-3=__时 3-5=__时 5-7=__时 7-9=__时 9-11=__时","子 丑 寅 卯 辰 巳","每两小时一个时辰","地支");
+Q("十二时辰（白天）：11-13=__时 13-15=__时 15-17=__时 17-19=__时 19-21=__时 21-23=__时","午 未 申 酉 戌 亥","","地支");
+
+// 六十甲子
+Q("六旬之首（六甲）是哪六个？","甲子 甲戌 甲申 甲午 甲辰 甲寅","每10个一组，天干回到甲","六十甲子");
+Q("甲子旬空哪两个地支？","戌 亥","旬首前两位为空亡","六十甲子");
+Q("甲戌旬空哪两个地支？","申 酉","","六十甲子");
+Q("甲申旬空哪两个地支？","午 未","","六十甲子");
+Q("甲午旬空哪两个地支？","辰 巳","","六十甲子");
+Q("甲辰旬空哪两个地支？","寅 卯","","六十甲子");
+Q("甲寅旬空哪两个地支？","子 丑","","六十甲子");
+Q("六十甲子纳音第一句（甲子乙丑）？","海中金","甲子乙丑海中金","六十甲子");
+Q("纳音：丙寅丁卯的纳音是？","炉中火","丙寅丁卯炉中火","六十甲子");
+Q("纳音：戊辰己巳的纳音是？","大林木","戊辰己巳大林木","六十甲子");
+Q("纳音：庚午辛未的纳音是？","路旁土","庚午辛未路旁土","六十甲子");
+Q("纳音：壬申癸酉的纳音是？","剑锋金","壬申癸酉剑锋金","六十甲子");
+
+// 八卦
+Q("八卦口诀：乾__ 坤__ 震__ 艮__","乾三连 坤六断 震仰盂 艮覆碗","卦象形状描述","八卦");
+Q("八卦口诀：离__ 坎__ 兑__ 巽__","离中虚 坎中满 兑上缺 巽下断","卦象形状描述","八卦");
+Q("先天八卦数？","乾1 兑2 离3 震4 巽5 坎6 艮7 坤8","天地定位，山泽通气","八卦");
+Q("后天八卦数（九宫数）？","坎1 坤2 震3 巽4 (中5) 乾6 兑7 艮8 离9","戴九履一 左三右七 二四为肩 六八为足","八卦");
+Q("后天八卦方位？","离南 坎北 震东 兑西 乾西北 坤西南 艮东北 巽东南","画米字格记方位","八卦");
+Q("洛书九宫排列（按格子）？","4 9 2 / 3 5 7 / 8 1 6","第一行492 第二行357 第三行816","八卦");
+Q("什么是河图口诀？","一六共宗水 二七同道火 三八为友木 四九为朋金 五十同途土","天一生水地六成之...","八卦");
+
+// 八字
+Q("十神中'同我'的是什么？","比肩(同阴阳) / 劫财(异阴阳)","比劫=兄弟朋友","八字");
+Q("十神中'生我'的是什么？","正印(异性生) / 偏印(同性生)","印=母亲/学业/庇护","八字");
+Q("十神中'我生'的是什么？","食神(同性) / 伤官(异性)","食伤=才华/表达/子女","八字");
+Q("十神中'克我'的是什么？","正官(异性克) / 七杀(同性克)","官杀=约束/压力/上司/夫星","八字");
+Q("十神中'我克'的是什么？","正财(异性克) / 偏财(同性克)","财=财富/妻子(男命)","八字");
+Q("日干为甲木，见到己土叫什么？","正财","甲克己，甲阳己阴→异性→正财","八字");
+Q("日干为甲木，见到辛金叫什么？","正官","辛克甲，甲阳辛阴→异性→正官","八字");
+Q("日干为甲木，见到癸水叫什么？","正印","癸生甲，甲阳癸阴→异性→正印","八字");
+Q("五虎遁口诀首句？","甲己之年丙作首","甲年己年正月从丙寅开始","八字");
+Q("五鼠遁口诀首句？","甲己还加甲","甲日己日子时从甲子开始","八字");
+
+// 风水
+Q("二十四山包含哪些要素？","8天干(无戊己) + 12地支 + 4维卦(乾坤艮巽)","壬子癸=北(坎) 丑艮寅=东北(艮)...","风水");
+Q("八宅四大吉星？","生气贪狼木 延年武曲金 天医巨门土 伏位辅弼木","口诀：生延天伏","风水");
+Q("八宅四大凶星？","绝命破军金 五鬼廉贞火 祸害禄存土 六煞文曲水","口诀：命鬼害煞","风水");
+Q("金锁玉关（过路阴阳）的核心法则？","1 2 3 4宫要砂(高) 6 7 8 9宫要水(低)","坎1坤2震3巽4喜砂，乾6兑7艮8离9喜水","风水");
+
+// 奇门
+Q("奇门中'三奇'是什么？","乙(日奇) 丙(月奇) 丁(星奇)","日月星三奇","奇门");
+Q("奇门中'六仪'是什么？","戊 己 庚 辛 壬 癸","六甲隐于六仪之下","奇门");
+Q("冬至后用什么遁？","阳遁","冬至一阳生，用阳遁顺排","奇门");
+Q("夏至后用什么遁？","阴遁","夏至一阴生，用阴遁逆排","奇门");
+Q("奇门九星有哪些（任意说出3个）？","天蓬 天任 天冲 天辅 天英 天芮 天柱 天心 天禽","九星配九宫","奇门");
+Q("奇门八门有哪些？","休 生 伤 杜 景 死 惊 开","休生伤杜景死惊开","奇门");
+Q("奇门八神（阳遁顺排）？","值符 腾蛇 太阴 六合 白虎 玄武 九地 九天","值符带头，顺排八神","奇门");
+
+// ======================== 状态 ========================
+let state = {
+  fcIndex: 0, fcQuestions: [...ALL_QUESTIONS], fcFlipped: false,
+  isShuffled: false, autoPlay: null,
+  quizQuestions: [], quizIndex: 0, quizCorrect: 0, quizActive: false,
+  mastered: new Set(), wrong: new Set(), totalPracticed: 0, correctCount: 0,
+  currentCat: null, streak: 0,
+};
+
+// Load from localStorage
+function loadState() {
+  try {
+    const s = JSON.parse(localStorage.getItem('xuanyi-state'));
+    if (s) {
+      state.mastered = new Set(s.mastered || []);
+      state.wrong = new Set(s.wrong || []);
+      state.totalPracticed = s.totalPracticed || 0;
+      state.correctCount = s.correctCount || 0;
+      state.streak = s.streak || 0;
+    }
+  } catch(e) {}
+}
+function saveState() {
+  localStorage.setItem('xuanyi-state', JSON.stringify({
+    mastered: [...state.mastered],
+    wrong: [...state.wrong],
+    totalPracticed: state.totalPracticed,
+    correctCount: state.correctCount,
+    streak: state.streak,
+  }));
+}
+
+// ======================== 闪卡 ========================
+function renderFlashcard() {
+  const qs = state.fcQuestions;
+  if (qs.length === 0) {
+    document.getElementById('fc-question').textContent = '没有题目';
+    return;
+  }
+  const q = qs[state.fcIndex];
+  state.fcFlipped = false;
+  document.getElementById('flashcard').classList.remove('flipped');
+  document.getElementById('fc-cat').textContent = q.cat;
+  document.getElementById('fc-question').textContent = q.q;
+  document.getElementById('fc-hint').textContent = q.hint || '';
+  document.getElementById('fc-answer').textContent = q.a;
+  document.getElementById('fc-counter').textContent = `${state.fcIndex+1} / ${qs.length}`;
+  document.getElementById('fc-progress').style.width = `${((state.fcIndex+1)/qs.length)*100}%`;
+  updateMasterBtn();
+}
+
+function flipCard() {
+  state.fcFlipped = !state.fcFlipped;
+  document.getElementById('flashcard').classList.toggle('flipped', state.fcFlipped);
+}
+
+function nextCard() {
+  if (state.fcIndex < state.fcQuestions.length - 1) {
+    state.fcIndex++;
+    renderFlashcard();
+  }
+}
+function prevCard() {
+  if (state.fcIndex > 0) {
+    state.fcIndex--;
+    renderFlashcard();
+  }
+}
+function shuffleCards() {
+  const qs = [...state.fcQuestions];
+  for (let i = qs.length-1; i>0; i--) {
+    const j = Math.floor(Math.random()*(i+1));
+    [qs[i],qs[j]] = [qs[j],qs[i]];
+  }
+  state.fcQuestions = qs;
+  state.fcIndex = 0;
+  state.isShuffled = true;
+  document.getElementById('btn-sequential').style.display = 'inline-block';
+  renderFlashcard();
+}
+function toggleOrder() {
+  if (state.isShuffled) {
+    if (state.currentCat) {
+      state.fcQuestions = ALL_QUESTIONS.filter(q=>q.cat===state.currentCat);
+    } else {
+      state.fcQuestions = [...ALL_QUESTIONS];
+    }
+    state.isShuffled = false;
+    document.getElementById('btn-sequential').style.display = 'none';
+  }
+  state.fcIndex = 0;
+  renderFlashcard();
+}
+function toggleAutoPlay() {
+  if (state.autoPlay) {
+    clearInterval(state.autoPlay);
+    state.autoPlay = null;
+    document.getElementById('btn-autoplay').textContent = '▶ 自动播放';
+  } else {
+    document.getElementById('btn-autoplay').textContent = '⏸ 停止';
+    state.autoPlay = setInterval(() => {
+      if (!state.fcFlipped) { flipCard(); }
+      else { flipCard(); setTimeout(nextCard, 300); }
+    }, 3000);
+  }
+}
+function markMastered() {
+  const q = state.fcQuestions[state.fcIndex];
+  if (!q) return;
+  if (state.mastered.has(q.q)) {
+    state.mastered.delete(q.q);
+  } else {
+    state.mastered.add(q.q);
+    state.totalPracticed++;
+    state.correctCount++;
+    state.wrong.delete(q.q);
+  }
+  saveState();
+  updateMasterBtn();
+}
+function updateMasterBtn() {
+  const q = state.fcQuestions[state.fcIndex];
+  if (!q) return;
+  const btn = document.getElementById('fc-master-btn');
+  if (state.mastered.has(q.q)) {
+    btn.textContent = '⭐ 已掌握';
+    btn.style.color = 'var(--gold)';
+  } else {
+    btn.textContent = '✓ 掌握了';
+    btn.style.color = 'var(--green)';
+  }
+}
+function changeCategory() {
+  const cats = [...new Set(ALL_QUESTIONS.map(q=>q.cat))];
+  let msg = '选择分类：\n\n0. 全部\n';
+  cats.forEach((c,i) => msg += `${i+1}. ${c}\n`);
+  const choice = prompt(msg, '0');
+  if (choice === null) return;
+  if (choice === '0' || choice === '') {
+    state.fcQuestions = [...ALL_QUESTIONS];
+    state.currentCat = null;
+  } else {
+    const idx = parseInt(choice)-1;
+    if (idx >= 0 && idx < cats.length) {
+      state.currentCat = cats[idx];
+      state.fcQuestions = ALL_QUESTIONS.filter(q=>q.cat===cats[idx]);
+    }
+  }
+  state.fcIndex = 0;
+  state.isShuffled = false;
+  renderFlashcard();
+}
+function startCatFlashcards(cat) {
+  state.currentCat = cat;
+  state.fcQuestions = ALL_QUESTIONS.filter(q=>q.cat===cat);
+  state.fcIndex = 0;
+  state.isShuffled = false;
+  renderFlashcard();
+  switchPanel('flashcards');
+}
+
+// Touch swipe support
+let touchStartX = 0;
+document.addEventListener('DOMContentLoaded', () => {
+  const fc = document.getElementById('flashcard');
+  fc.addEventListener('touchstart', e => { touchStartX = e.touches[0].clientX; });
+  fc.addEventListener('touchend', e => {
+    const dx = e.changedTouches[0].clientX - touchStartX;
+    if (Math.abs(dx) > 60) {
+      if (dx < 0) nextCard();
+      else prevCard();
+    } else if (Math.abs(dx) < 10) {
+      flipCard();
+    }
+  });
+  // Keyboard
+  document.addEventListener('keydown', e => {
+    if (document.activeElement.tagName === 'INPUT') return;
+    if (e.key === 'ArrowRight') nextCard();
+    else if (e.key === 'ArrowLeft') prevCard();
+    else if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); flipCard(); }
+  });
+});
+
+// ======================== 测试 ========================
+function startQuiz(cat) {
+  state.quizActive = true;
+  state.quizIndex = 0;
+  state.quizCorrect = 0;
+  if (cat) {
+    state.quizQuestions = [...ALL_QUESTIONS.filter(q=>q.cat===cat)];
+  } else {
+    state.quizQuestions = [...ALL_QUESTIONS];
+  }
+  // Shuffle
+  for (let i=state.quizQuestions.length-1;i>0;i--) {
+    const j=Math.floor(Math.random()*(i+1));
+    [state.quizQuestions[i],state.quizQuestions[j]]=[state.quizQuestions[j],state.quizQuestions[i]];
+  }
+  state.quizQuestions = state.quizQuestions.slice(0, 15); // Max 15 per round
+  renderQuiz();
+  switchPanel('quiz');
+}
+function renderQuiz() {
+  if (!state.quizActive || state.quizIndex >= state.quizQuestions.length) return endQuiz();
+  const q = state.quizQuestions[state.quizIndex];
+  document.getElementById('quiz-cat').textContent = q.cat;
+  document.getElementById('quiz-label').textContent = `第 ${state.quizIndex+1} 题`;
+  document.getElementById('quiz-question').textContent = q.q;
+  document.getElementById('quiz-score').textContent = `✅ ${state.quizCorrect} / ${state.quizIndex}`;
+  document.getElementById('quiz-progress').style.width = `${((state.quizIndex+1)/state.quizQuestions.length)*100}%`;
+  document.getElementById('quiz-input').value = '';
+  document.getElementById('quiz-feedback').innerHTML = '';
+  document.getElementById('quiz-input').focus();
+}
+function checkAnswer() {
+  if (!state.quizActive) return;
+  const q = state.quizQuestions[state.quizIndex];
+  const userAns = document.getElementById('quiz-input').value.trim();
+  if (!userAns) return;
+
+  const clean = (s) => s.replace(/\s+/g,'').replace(/，/g,',').replace(/、/g,'').toLowerCase();
+  const ua = clean(userAns);
+  const ca = clean(q.a);
+
+  state.totalPracticed++;
+  const fb = document.getElementById('quiz-feedback');
+  if (ua === ca || ca.includes(ua) || ua.includes(ca)) {
+    state.quizCorrect++;
+    state.correctCount++;
+    state.streak++;
+    state.mastered.add(q.q);
+    state.wrong.delete(q.q);
+    fb.innerHTML = `<span style="color:var(--green)">✅ 正确！</span> <span style="color:var(--gold)">${q.a}</span>`;
+  } else {
+    state.streak = 0;
+    state.wrong.add(q.q);
+    fb.innerHTML = `<span style="color:var(--red)">❌ 不对</span><br><span style="color:var(--gold)">正确答案：${q.a}</span>`;
+  }
+  saveState();
+
+  setTimeout(() => {
+    state.quizIndex++;
+    if (state.quizIndex >= state.quizQuestions.length) endQuiz();
+    else renderQuiz();
+  }, 1500);
+}
+function skipQuestion() {
+  if (!state.quizActive) return;
+  const q = state.quizQuestions[state.quizIndex];
+  state.wrong.add(q.q);
+  state.streak = 0;
+  state.quizIndex++;
+  if (state.quizIndex >= state.quizQuestions.length) endQuiz();
+  else renderQuiz();
+}
+function endQuiz() {
+  state.quizActive = false;
+  document.getElementById('quiz-feedback').innerHTML = `
+    <h3 style="color:var(--gold)">测试结束</h3>
+    <p>正确：${state.quizCorrect} / ${state.quizQuestions.length}</p>
+    <p>得分：${Math.round(state.quizCorrect/state.quizQuestions.length*100)}%</p>
+  `;
+  document.getElementById('quiz-input').style.display = 'none';
+  saveState();
+  updateStats();
+}
+function resumeQuizUI() {
+  document.getElementById('quiz-input').style.display = '';
+}
+
+// ======================== 分类列表 ========================
+function renderCategories() {
+  const cats = {};
+  ALL_QUESTIONS.forEach(q => {
+    if (!cats[q.cat]) cats[q.cat] = { total:0, mastered:0 };
+    cats[q.cat].total++;
+    if (state.mastered.has(q.q)) cats[q.cat].mastered++;
+  });
+  const list = document.getElementById('cat-list');
+  list.innerHTML = '';
+  for (const [cat, data] of Object.entries(cats)) {
+    const pct = Math.round(data.mastered/data.total*100);
+    const item = document.createElement('div');
+    item.className = 'cat-item';
+    item.innerHTML = `
+      <div>
+        <strong>${cat}</strong>
+        <span style="color:var(--dim);font-size:0.8em;margin-left:8px;">${data.mastered}/${data.total}</span>
+      </div>
+      <div style="display:flex;align-items:center;gap:8px;">
+        <div class="cat-bar"><div class="cat-fill" style="width:${pct}%"></div></div>
+        <span style="color:var(--dim);font-size:0.75em;">${pct}%</span>
+        <button class="btn small" onclick="event.stopPropagation();startCatFlashcards('${cat}')">📖</button>
+        <button class="btn small primary" onclick="event.stopPropagation();startQuiz('${cat}')">✍️</button>
+      </div>`;
+    item.onclick = () => startCatFlashcards(cat);
+    list.appendChild(item);
+  }
+}
+
+// ======================== 统计 ========================
+function updateStats() {
+  document.getElementById('stat-total').textContent = ALL_QUESTIONS.length;
+  document.getElementById('stat-mastered').textContent = state.mastered.size;
+  const acc = state.totalPracticed > 0 ? Math.round(state.correctCount/state.totalPracticed*100) : 0;
+  document.getElementById('stat-accuracy').textContent = acc + '%';
+  document.getElementById('stat-streak').textContent = state.streak;
+}
+
+// ======================== 导航 ========================
+function switchPanel(name) {
+  document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  const panel = document.getElementById('panel-'+name);
+  if (panel) panel.classList.add('active');
+  const tab = document.querySelector(`[data-panel="${name}"]`);
+  if (tab) tab.classList.add('active');
+  if (name === 'categories') renderCategories();
+  if (name === 'stats') updateStats();
+  if (name === 'quiz') { resumeQuizUI(); }
+
+  // Save last panel
+  localStorage.setItem('xuanyi-panel', name);
+}
+
+document.querySelectorAll('.tab').forEach(tab => {
+  tab.addEventListener('click', () => switchPanel(tab.dataset.panel));
+});
+
+function resetAll() {
+  if (confirm('确定要重置所有学习进度吗？此操作不可撤销！')) {
+    state.mastered = new Set();
+    state.wrong = new Set();
+    state.totalPracticed = 0;
+    state.correctCount = 0;
+    state.streak = 0;
+    saveState();
+    updateStats();
+    renderCategories();
+    alert('已重置');
+  }
+}
+
+// ======================== 初始化 ========================
+loadState();
+renderFlashcard();
+updateStats();
+
+// Restore last panel
+const lastPanel = localStorage.getItem('xuanyi-panel');
+if (lastPanel && ['flashcards','quiz','categories','roadmap','stats'].includes(lastPanel)) {
+  switchPanel(lastPanel);
+}
+</script>
+</body>
+</html>
